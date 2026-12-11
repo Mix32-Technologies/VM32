@@ -1,4 +1,5 @@
 cd src
-clang++ main.cpp -o ../release/main.exe -O2
+clang++ main.cpp -o ../release/vm32-x64.exe -O2
 cd ..
-start release/main.exe
+start release/vm32-x64.exe
+echo %ERRORLEVEL%

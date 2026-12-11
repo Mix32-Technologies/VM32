@@ -14,11 +14,13 @@ enum registers {
 };
 
 enum opcodes {
-    MOV = 0b00000001,
-    ADD = 0b00000010,
-    SUB = 0b00000011,
-    MUL = 0b00000100,
-    DIV = 0b00000101
+    MOV  = 0b00000001,
+    ADD  = 0b00000010,
+    SUB  = 0b00000011,
+    MUL  = 0b00000100,
+    DIV  = 0b00000101,
+    JMP  = 0b00000110,
+    PRNT = 0b00000111
 };
 
 char is_reg(int reg){
@@ -47,61 +49,68 @@ int main(){
 
     int reg[8] = { 0 };
     
-    for(int pc = 0; pc < program_len;){
-        if (program[pc] == MOV){
-            if (is_reg(program[pc + 1])){
-                if (program[pc + 1] & 0b10000000){
-                    reg[(program[pc+1] & 0b00001111) - 1] = reg[program[pc+2] - 1];
+    for(int ip = 0; ip < program_len;){
+        if (program[ip] == MOV){
+            if (is_reg(program[ip + 1])){
+                if (program[ip + 1] & 0b10000000){
+                    reg[(program[ip+1] & 0b00001111) - 1] = reg[program[ip+2] - 1];
                 }
                 else {
-                    reg[program[pc+1] - 1] = program[pc+2];
+                    reg[program[ip+1] - 1] = program[ip+2];
                 }
             }
-            pc += 3;
+            ip += 3;
         }
-        if (program[pc] == ADD){
-            if (is_reg(program[pc + 1])){
-                if (program[pc + 1] & 0b10000000){
-                    reg[(program[pc+1] & 0b00001111) - 1] += reg[program[pc+2] - 1];
+        else if (program[ip] == ADD){
+            if (is_reg(program[ip + 1])){
+                if (program[ip + 1] & 0b10000000){
+                    reg[(program[ip+1] & 0b00001111) - 1] += reg[program[ip+2] - 1];
                 }
                 else {
-                    reg[program[pc+1] - 1] += program[pc+2];
+                    reg[program[ip+1] - 1] += program[ip+2];
                 }
             }
-            pc += 3;
+            ip += 3;
         }
-        if (program[pc] == SUB){
-            if (is_reg(program[pc + 1])){
-                if (program[pc + 1] & 0b10000000){
-                    reg[(program[pc+1] & 0b00001111) - 1] -= reg[program[pc+2] - 1];
+        else if (program[ip] == SUB){
+            if (is_reg(program[ip + 1])){
+                if (program[ip + 1] & 0b10000000){
+                    reg[(program[ip+1] & 0b00001111) - 1] -= reg[program[ip+2] - 1];
                 }
                 else {
-                    reg[program[pc+1] - 1] -= program[pc+2];
+                    reg[program[ip+1] - 1] -= program[ip+2];
                 }
             }
-            pc += 3;
+            ip += 3;
         }
-        if (program[pc] == MUL){
-            if (is_reg(program[pc + 1])){
-                if (program[pc + 1] & 0b10000000){
-                    reg[(program[pc+1] & 0b00001111) - 1] *= reg[program[pc+2] - 1];
+        else if (program[ip] == MUL){
+            if (is_reg(program[ip + 1])){
+                if (program[ip + 1] & 0b10000000){
+                    reg[(program[ip+1] & 0b00001111) - 1] *= reg[program[ip+2] - 1];
                 }
                 else {
-                    reg[program[pc+1] - 1] *= program[pc+2];
+                    reg[program[ip+1] - 1] *= program[ip+2];
                 }
             }
-            pc += 3;
+            ip += 3;
         }
-        if (program[pc] == DIV){
-            if (is_reg(program[pc + 1])){
-                if (program[pc + 1] & 0b10000000){
-                    reg[(program[pc+1] & 0b00001111) - 1] /= reg[program[pc+2] - 1];
+        else if (program[ip] == DIV){
+            if (is_reg(program[ip + 1])){
+                if (program[ip + 1] & 0b10000000){
+                    reg[(program[ip+1] & 0b00001111) - 1] /= reg[program[ip+2] - 1];
                 }
                 else {
-                    reg[program[pc+1] - 1] /= program[pc+2];
+                    reg[program[ip+1] - 1] /= program[ip+2];
                 }
             }
-            pc += 3;
+            ip += 3;
+        }
+        else if (program[ip] == JMP){
+            ip = program[ip+1];
+        }
+        else if (program[ip] == PRNT){
+            printf("%d \n", reg[program[ip+1] - 1]);
+            ip += 2;
         }
     }
 
